@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import './App.css';
+import { Link, Navigate, Route, Routes } from 'react-router';
+import LoginPage from './pages/login';
 
 type CourtImage = {
   src: string;
@@ -68,7 +70,7 @@ function Pagination() {
   );
 }
 
-function App() {
+function HomePage() {
   const [imageIndexes, setImageIndexes] = useState<Record<string, number>>({});
   const [expandedCourt, setExpandedCourt] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
@@ -84,28 +86,7 @@ function App() {
   }
 
   return (
-    <div className="app-shell" id="inicio">
-      <header className="site-header">
-        <div className="header-brand-group">
-          <a className="brand" href="#inicio" aria-label="SportReserve, início">
-            <span>SportReserve</span>
-          </a>
-          <nav aria-label="Navegação principal">
-            <a href="#inicio" aria-current="page">
-              Home
-            </a>
-          </nav>
-        </div>
-        <button
-          className="login-button"
-          type="button"
-          onClick={() => setNotice('O acesso estará disponível em breve.')}
-        >
-          <span>Entrar</span>
-        </button>
-      </header>
-
-      <main className="page-main">
+      <main className="page-main" id="inicio">
         <section className="intro" aria-labelledby="page-title">
           <h1 id="page-title">
             Alugue nossas quadras esportivas com facilidade.
@@ -202,6 +183,33 @@ function App() {
           </p>
         )}
       </main>
+  );
+}
+
+function App() {
+  return (
+    <div className="app-shell">
+      <header className="site-header">
+        <div className="header-brand-group">
+          <Link className="brand" to="/" aria-label="SportReserve, início">
+            <span>SportReserve</span>
+          </Link>
+          <nav aria-label="Navegação principal">
+            <Link to="/" aria-current="page">
+              Home
+            </Link>
+          </nav>
+        </div>
+        <Link className="login-button" to="/pages/login">
+          Entrar
+        </Link>
+      </header>
+
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/pages/login" element={<LoginPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
 
       <footer className="site-footer">
         <p>© 2026 - Reserva de Quadras Esportivas. Todos os direitos reservados.</p>
