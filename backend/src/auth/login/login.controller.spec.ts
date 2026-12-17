@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { LoginController } from './login.controller';
 import { LoginService } from './login.service';
 import { PasswordHasher } from './password-hasher';
+import { JWT_SIGNER } from './jwt-signer';
 import { USER_REPOSITORY } from './repositories/user.repository';
 
 describe('LoginController', () => {
@@ -13,6 +14,10 @@ describe('LoginController', () => {
       providers: [
         LoginService,
         PasswordHasher,
+        {
+          provide: JWT_SIGNER,
+          useValue: { signAsync: jest.fn() },
+        },
         {
           provide: USER_REPOSITORY,
           useValue: {

@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { LoginService } from './login.service';
 import { PasswordHasher } from './password-hasher';
+import { JWT_SIGNER } from './jwt-signer';
 import { USER_REPOSITORY } from './repositories/user.repository';
 import type { UserRepositoryInterface } from './repositories/user.repository.interface';
 import type { User } from './entities/user.entitie';
@@ -8,6 +9,7 @@ import type { User } from './entities/user.entitie';
 describe('LoginService', () => {
   let service: LoginService;
   let usersRepository: jest.Mocked<UserRepositoryInterface>;
+  let jwtService: { signAsync: jest.Mock };
 
   beforeEach(async () => {
     usersRepository = {
@@ -15,11 +17,15 @@ describe('LoginService', () => {
       findActiveUsers: jest.fn(),
       create: jest.fn(),
     };
+    jwtService = {
+      signAsync: jest.fn().mockResolvedValue('signed-access-token'),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         LoginService,
         PasswordHasher,
+        { provide: JWT_SIGNER, useValue: jwtService },
         { provide: USER_REPOSITORY, useValue: usersRepository },
       ],
     }).compile();
@@ -97,5 +103,46 @@ describe('LoginService', () => {
       }),
     ).rejects.toThrow('Email already registered');
     expect(usersRepository.create).not.toHaveBeenCalled();
+  });
+
+  it('authenticates with the stored hash and never returns it', async () => {
+    const password = 'correct-password';
+    const user: User = {
+      id: 'user-id',
+      name: 'Person Name',
+      email: 'person@example.com',
+      passwordHash: await service.hashPassword(password),
+      emailVerified: false,
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    usersRepository.findByEmail.mockResolvedValue(user);
+
+    const result = await service.signIn({
+      email: ' PERSON@example.com ',
+      password,
+    });
+
+    expect(usersRepository.findByEmail).toHaveBeenCalledWith(
+      'person@example.com',
+    );
+    expect(result.user).not.toHaveProperty('passwordHash');
+    expect(result.accessToken).toBe('signed-access-token');
+    expect(jwtService.signAsync).toHaveBeenCalledWith({
+      sub: user.id,
+      email: user.email,
+    });
+  });
+
+  it('rejects invalid sign-in credentials', async () => {
+    usersRepository.findByEmail.mockResolvedValue(null);
+
+    await expect(
+      service.signIn({
+        email: 'person@example.com',
+        password: 'wrong-password',
+      }),
+    ).rejects.toThrow('Invalid email or password');
   });
 });

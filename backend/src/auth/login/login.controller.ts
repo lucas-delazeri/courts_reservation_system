@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { LoginService } from './login.service';
 import { CreateLoginDto } from './dto/create-login.dto';
+import { SignInDto } from './dto/sign-in.dto';
 import { UpdateLoginDto } from './dto/update-login.dto';
 
 @Controller('login')
@@ -20,6 +21,12 @@ export class LoginController {
   @HttpCode(201)
   async create(@Body() createLoginDto: CreateLoginDto) {
     return this.loginService.register(createLoginDto);
+  }
+
+  @Post('sign-in')
+  @HttpCode(200)
+  async signIn(@Body() signInDto: SignInDto) {
+    return this.loginService.signIn(signInDto);
   }
 
   @Get()

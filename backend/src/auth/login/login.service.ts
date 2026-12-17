@@ -2,10 +2,14 @@ import {
   ConflictException,
   Inject,
   Injectable,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { CreateLoginDto } from './dto/create-login.dto';
+import { SignInDto } from './dto/sign-in.dto';
 import { UpdateLoginDto } from './dto/update-login.dto';
 import { PasswordHasher } from './password-hasher';
+import { JWT_SIGNER } from './jwt-signer';
+import type { JwtSigner } from './jwt-signer';
 import { USER_REPOSITORY } from './repositories/user.repository';
 import type { UserRepositoryInterface } from './repositories/user.repository.interface';
 import type { User } from './entities/user.entitie';
@@ -14,6 +18,8 @@ import type { User } from './entities/user.entitie';
 export class LoginService {
   constructor(
     private readonly passwordHasher: PasswordHasher,
+    @Inject(JWT_SIGNER)
+    private readonly jwtService: JwtSigner,
     @Inject(USER_REPOSITORY)
     private readonly usersRepository: UserRepositoryInterface,
   ) {}
@@ -48,6 +54,30 @@ export class LoginService {
 
     const { passwordHash: _passwordHash, ...safeUser } = user;
     return safeUser;
+  }
+
+  async signIn(
+    signInDto: SignInDto,
+  ): Promise<{ accessToken: string; user: Omit<User, 'passwordHash'> }> {
+    const email = signInDto.email.trim().toLowerCase();
+    const user = await this.usersRepository.findByEmail(email);
+
+    if (
+      !user ||
+      !(await this.passwordHasher.verify(
+        signInDto.password,
+        user.passwordHash,
+      ))
+    ) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    const accessToken = await this.jwtService.signAsync({
+      sub: user.id,
+      email: user.email,
+    });
+    const { passwordHash: _passwordHash, ...safeUser } = user;
+    return { accessToken, user: safeUser };
   }
 
   findAll() {
