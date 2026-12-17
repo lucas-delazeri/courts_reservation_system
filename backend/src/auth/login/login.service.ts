@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { CreateLoginDto } from './dto/create-login.dto';
 import { SignInDto } from './dto/sign-in.dto';
+import { UpdateLocationDto } from './dto/update-location.dto';
 import { UpdateLoginDto } from './dto/update-login.dto';
 import { PasswordHasher } from './password-hasher';
 import { JWT_SIGNER } from './jwt-signer';
@@ -47,9 +48,12 @@ export class LoginService {
     const passwordHash = await this.passwordHasher.hash(
       createLoginDto.password,
     );
+
     const user = await this.usersRepository.create(email, {
       name: createLoginDto.name.trim(),
       passwordHash,
+      latitude: createLoginDto.latitude,
+      longitude: createLoginDto.longitude,
     });
 
     const { passwordHash: _passwordHash, ...safeUser } = user;
@@ -64,10 +68,7 @@ export class LoginService {
 
     if (
       !user ||
-      !(await this.passwordHasher.verify(
-        signInDto.password,
-        user.passwordHash,
-      ))
+      !(await this.passwordHasher.verify(signInDto.password, user.passwordHash))
     ) {
       throw new UnauthorizedException('Invalid email or password');
     }
@@ -78,6 +79,18 @@ export class LoginService {
     });
     const { passwordHash: _passwordHash, ...safeUser } = user;
     return { accessToken, user: safeUser };
+  }
+
+  async updateLocation(
+    userId: string,
+    updateLocationDto: UpdateLocationDto,
+  ): Promise<Omit<User, 'passwordHash'>> {
+    const user = await this.usersRepository.updateLocation(
+      userId,
+      updateLocationDto,
+    );
+    const { passwordHash: _passwordHash, ...safeUser } = user;
+    return safeUser;
   }
 
   findAll() {

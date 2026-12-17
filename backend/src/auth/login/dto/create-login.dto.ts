@@ -1,11 +1,15 @@
 import {
+  IsNumber,
   IsEmail,
   IsNotEmpty,
   IsString,
   Matches,
+  Max,
   MaxLength,
+  Min,
   MinLength,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class CreateLoginDto {
   @IsEmail()
@@ -23,4 +27,16 @@ export class CreateLoginDto {
   @Matches(/\S/)
   @MaxLength(100)
   name!: string;
+
+  @Type(() => Number)
+  @IsNumber()
+  @Min(-90)
+  @Max(90)
+  latitude!: number;
+
+  @Type(() => Number)
+  @IsNumber()
+  @Min(-180)
+  @Max(180)
+  longitude!: number;
 }

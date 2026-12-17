@@ -17,13 +17,28 @@ export class PrismaUserRepository implements UserRepositoryInterface {
 
   create(
     email: string,
-    data: { name: string; passwordHash: string },
+    data: {
+      name: string;
+      passwordHash: string;
+      latitude: number;
+      longitude: number;
+    },
   ): Promise<User> {
     return this.prisma.user.create({
       data: {
         email,
         ...data,
       },
+    });
+  }
+
+  updateLocation(
+    userId: string,
+    data: { latitude: number; longitude: number },
+  ): Promise<User> {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data,
     });
   }
 }

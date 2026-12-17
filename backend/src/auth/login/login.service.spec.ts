@@ -16,6 +16,7 @@ describe('LoginService', () => {
       findByEmail: jest.fn(),
       findActiveUsers: jest.fn(),
       create: jest.fn(),
+      updateLocation: jest.fn(),
     };
     jwtService = {
       signAsync: jest.fn().mockResolvedValue('signed-access-token'),
@@ -48,9 +49,9 @@ describe('LoginService', () => {
     await expect(
       service.checkPassword('incorrect password', passwordHash),
     ).resolves.toBe(false);
-    await expect(
-      service.checkPassword(password, undefined),
-    ).resolves.toBe(false);
+    await expect(service.checkPassword(password, undefined)).resolves.toBe(
+      false,
+    );
   });
 
   it('creates a user with a normalized email and never returns the hash', async () => {
@@ -59,6 +60,8 @@ describe('LoginService', () => {
       name: null,
       email: 'person@example.com',
       passwordHash: 'stored-hash',
+      latitude: null,
+      longitude: null,
       emailVerified: false,
       isActive: true,
       createdAt: new Date(),
@@ -71,15 +74,19 @@ describe('LoginService', () => {
       email: ' Person@Example.com ',
       password: 'strong-password',
       name: 'Person Name',
+      latitude: -23.55,
+      longitude: -46.63,
     });
 
     expect(usersRepository.findByEmail).toHaveBeenCalledWith(
       'person@example.com',
     );
-    expect(usersRepository.create).toHaveBeenCalledWith(
-      'person@example.com',
-      { name: 'Person Name', passwordHash: expect.any(String) },
-    );
+    expect(usersRepository.create).toHaveBeenCalledWith('person@example.com', {
+      name: 'Person Name',
+      passwordHash: expect.any(String),
+      latitude: -23.55,
+      longitude: -46.63,
+    });
     expect(result).not.toHaveProperty('passwordHash');
   });
 
@@ -89,6 +96,8 @@ describe('LoginService', () => {
       name: null,
       email: 'person@example.com',
       passwordHash: 'stored-hash',
+      latitude: null,
+      longitude: null,
       emailVerified: false,
       isActive: true,
       createdAt: new Date(),
@@ -100,6 +109,8 @@ describe('LoginService', () => {
         email: 'person@example.com',
         password: 'strong-password',
         name: 'Person Name',
+        latitude: -23.55,
+        longitude: -46.63,
       }),
     ).rejects.toThrow('Email already registered');
     expect(usersRepository.create).not.toHaveBeenCalled();
@@ -112,6 +123,8 @@ describe('LoginService', () => {
       name: 'Person Name',
       email: 'person@example.com',
       passwordHash: await service.hashPassword(password),
+      latitude: -23.55,
+      longitude: -46.63,
       emailVerified: false,
       isActive: true,
       createdAt: new Date(),
@@ -144,5 +157,32 @@ describe('LoginService', () => {
         password: 'wrong-password',
       }),
     ).rejects.toThrow('Invalid email or password');
+  });
+
+  it('updates and returns the account location without its password hash', async () => {
+    const user: User = {
+      id: 'user-id',
+      name: 'Person Name',
+      email: 'person@example.com',
+      passwordHash: 'stored-hash',
+      latitude: -23.55,
+      longitude: -46.63,
+      emailVerified: false,
+      isActive: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    usersRepository.updateLocation.mockResolvedValue(user);
+
+    const result = await service.updateLocation('user-id', {
+      latitude: -22.9,
+      longitude: -43.2,
+    });
+
+    expect(usersRepository.updateLocation).toHaveBeenCalledWith('user-id', {
+      latitude: -22.9,
+      longitude: -43.2,
+    });
+    expect(result).not.toHaveProperty('passwordHash');
   });
 });
