@@ -1,24 +1,211 @@
-
+import { useState } from 'react';
 import './App.css';
-import loginIcon from './assets/login.png';
+
+type CourtImage = {
+  src: string;
+  alt: string;
+};
+
+type Court = {
+  id: string;
+  name: string;
+  sport: string;
+  hourlyPrice: number;
+  description: string;
+  images: CourtImage[];
+};
+
+const courts: Court[] = [
+  {
+    id: 'arena-mix-05',
+    name: 'Arena Mix 05',
+    sport: 'Futsal',
+    hourlyPrice: 61,
+    description:
+      'Quadra de futsal com estrutura para partidas entre amigos e treinamentos.',
+    images: [
+      {
+        src: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=900&q=85',
+        alt: 'Campo esportivo preparado para uma partida',
+      },
+      {
+        src: 'https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=900&q=85',
+        alt: 'Jogadores disputando uma partida de futebol',
+      },
+    ],
+  },
+  {
+    id: 'arena-mix-101',
+    name: 'Arena Mix 101',
+    sport: 'Futsal',
+    hourlyPrice: 35,
+    description:
+      'Espaço esportivo confortável, ideal para jogos rápidos e encontros em grupo.',
+    images: [
+      {
+        src: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=85',
+        alt: 'Bola de futebol no gramado',
+      },
+      {
+        src: 'https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=900&q=85',
+        alt: 'Jogadores disputando uma partida de futebol',
+      },
+    ],
+  },
+];
+
+function Pagination() {
+  return (
+    <div className="pagination" aria-label="Paginação das quadras">
+      <button type="button" aria-label="Página anterior" disabled>
+        ‹
+      </button>
+      <span>1 de 1</span>
+      <button type="button" aria-label="Próxima página" disabled>
+        ›
+      </button>
+    </div>
+  );
+}
 
 function App() {
+  const [imageIndexes, setImageIndexes] = useState<Record<string, number>>({});
+  const [expandedCourt, setExpandedCourt] = useState<string | null>(null);
+  const [notice, setNotice] = useState('');
+
+  function moveGallery(court: Court, direction: number) {
+    setImageIndexes((current) => {
+      const currentIndex = current[court.id] ?? 0;
+      const nextIndex =
+        (currentIndex + direction + court.images.length) % court.images.length;
+
+      return { ...current, [court.id]: nextIndex };
+    });
+  }
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <div className="header-left">
-          <div className="App-logo">
+    <div className="app-shell" id="inicio">
+      <header className="site-header">
+        <div className="header-brand-group">
+          <a className="brand" href="#inicio" aria-label="SportReserve, início">
             <span>SportReserve</span>
-          </div>
-          <nav>
-            <a href="/">Home</a>
+          </a>
+          <nav aria-label="Navegação principal">
+            <a href="#inicio" aria-current="page">
+              Home
+            </a>
           </nav>
         </div>
-        <button type="button" className="login-button">
-          <img src={loginIcon} alt="" className="loginIcon" />
+        <button
+          className="login-button"
+          type="button"
+          onClick={() => setNotice('O acesso estará disponível em breve.')}
+        >
           <span>Entrar</span>
         </button>
       </header>
+
+      <main className="page-main">
+        <section className="intro" aria-labelledby="page-title">
+          <h1 id="page-title">
+            Alugue nossas quadras esportivas com facilidade.
+          </h1>
+          <p>Escolha uma das nossas quadras</p>
+        </section>
+
+        <section className="court-grid" aria-label="Quadras disponíveis">
+          {courts.map((court) => {
+            const imageIndex = imageIndexes[court.id] ?? 0;
+            const currentImage = court.images[imageIndex];
+            const isExpanded = expandedCourt === court.id;
+
+            return (
+              <article className="court-card" key={court.id}>
+                <h2>{court.name}</h2>
+
+                <div className="court-facts">
+                  <p>
+                    <span>
+                      <strong>Modalidade:</strong> {court.sport}
+                    </span>
+                  </p>
+                  <p>
+                    <span>
+                      <strong>Valor da hora:</strong>{' '}
+                      {court.hourlyPrice.toLocaleString('pt-BR', {
+                        style: 'currency',
+                        currency: 'BRL',
+                      })}
+                    </span>
+                  </p>
+                </div>
+
+                <button
+                  className="details-button"
+                  type="button"
+                  aria-expanded={isExpanded}
+                  aria-label={`Mais detalhes da ${court.name}`}
+                  onClick={() =>
+                    setExpandedCourt(isExpanded ? null : court.id)
+                  }
+                >
+                  <span>{isExpanded ? 'Menos detalhes' : 'Mais detalhes'}</span>
+                </button>
+
+                {isExpanded && (
+                  <p className="court-description">{court.description}</p>
+                )}
+
+                <div className="court-gallery">
+                  <img src={currentImage.src} alt={currentImage.alt} />
+                  <button
+                    className="gallery-arrow gallery-arrow-previous"
+                    type="button"
+                    aria-label={`Imagem anterior da ${court.name}`}
+                    onClick={() => moveGallery(court, -1)}
+                  >
+                    ‹
+                  </button>
+                  <button
+                    className="gallery-arrow gallery-arrow-next"
+                    type="button"
+                    aria-label={`Próxima imagem da ${court.name}`}
+                    onClick={() => moveGallery(court, 1)}
+                  >
+                    ›
+                  </button>
+                </div>
+
+                <span className="availability-mark" aria-label="Disponível">
+                  ✓
+                </span>
+
+                <button
+                  className="rent-button"
+                  type="button"
+                  onClick={() =>
+                    setNotice(`Entre na sua conta para alugar ${court.name}.`)
+                  }
+                >
+                  <span>Alugar</span>
+                </button>
+              </article>
+            );
+          })}
+        </section>
+
+        <Pagination />
+
+        {notice && (
+          <p className="notice" role="status">
+            {notice}
+          </p>
+        )}
+      </main>
+
+      <footer className="site-footer">
+        <p>© 2026 - Reserva de Quadras Esportivas. Todos os direitos reservados.</p>
+      </footer>
     </div>
   );
 }
