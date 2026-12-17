@@ -3,6 +3,7 @@ import './App.css';
 import { Link, Navigate, Route, Routes } from 'react-router';
 import LoginPage from './pages/login';
 import { Court } from './types';
+import { AuthProvider, useAuth } from './context/AuthContext';
 
 const courts: Court[] = [
   {
@@ -61,6 +62,7 @@ function HomePage() {
   const [imageIndexes, setImageIndexes] = useState<Record<string, number>>({});
   const [expandedCourt, setExpandedCourt] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
+  const { isAuthenticated, user } = useAuth();
 
   function moveGallery(court: Court, direction: number) {
     setImageIndexes((current) => {
@@ -72,108 +74,117 @@ function HomePage() {
     });
   }
 
+  function handleRent(court: Court) {
+    if (!isAuthenticated) {
+      setNotice(`Entre na sua conta para alugar ${court.name}.`);
+      return;
+    }
+
+    setNotice(`Iniciando reserva da ${court.name} para ${user?.email}...`);
+  }
+
   return (
-      <main className="page-main" id="inicio">
-        <section className="intro" aria-labelledby="page-title">
-          <h1 id="page-title">
-            Alugue nossas quadras esportivas com facilidade.
-          </h1>
-          <p>Escolha uma das nossas quadras</p>
-        </section>
+    <main className="page-main" id="inicio">
+      <section className="intro" aria-labelledby="page-title">
+        <h1 id="page-title">
+          Alugue nossas quadras esportivas com facilidade.
+        </h1>
+        <p>Escolha uma das nossas quadras</p>
+      </section>
 
-        <section className="court-grid" aria-label="Quadras disponíveis">
-          {courts.map((court) => {
-            const imageIndex = imageIndexes[court.id] ?? 0;
-            const currentImage = court.images[imageIndex];
-            const isExpanded = expandedCourt === court.id;
+      <section className="court-grid" aria-label="Quadras disponíveis">
+        {courts.map((court) => {
+          const imageIndex = imageIndexes[court.id] ?? 0;
+          const currentImage = court.images[imageIndex];
+          const isExpanded = expandedCourt === court.id;
 
-            return (
-              <article className="court-card" key={court.id}>
-                <h2>{court.name}</h2>
+          return (
+            <article className="court-card" key={court.id}>
+              <h2>{court.name}</h2>
 
-                <div className="court-facts">
-                  <p>
-                    <span>
-                      <strong>Modalidade:</strong> {court.sport}
-                    </span>
-                  </p>
-                  <p>
-                    <span>
-                      <strong>Valor da hora:</strong>{' '}
-                      {court.hourlyPrice.toLocaleString('pt-BR', {
-                        style: 'currency',
-                        currency: 'BRL',
-                      })}
-                    </span>
-                  </p>
-                </div>
+              <div className="court-facts">
+                <p>
+                  <span>
+                    <strong>Modalidade:</strong> {court.sport}
+                  </span>
+                </p>
+                <p>
+                  <span>
+                    <strong>Valor da hora:</strong>{' '}
+                    {court.hourlyPrice.toLocaleString('pt-BR', {
+                      style: 'currency',
+                      currency: 'BRL',
+                    })}
+                  </span>
+                </p>
+              </div>
 
+              <button
+                className="details-button"
+                type="button"
+                aria-expanded={isExpanded}
+                aria-label={`Mais detalhes da ${court.name}`}
+                onClick={() =>
+                  setExpandedCourt(isExpanded ? null : court.id)
+                }
+              >
+                <span>{isExpanded ? 'Menos detalhes' : 'Mais detalhes'}</span>
+              </button>
+
+              {isExpanded && (
+                <p className="court-description">{court.description}</p>
+              )}
+
+              <div className="court-gallery">
+                <img src={currentImage.src} alt={currentImage.alt} />
                 <button
-                  className="details-button"
+                  className="gallery-arrow gallery-arrow-previous"
                   type="button"
-                  aria-expanded={isExpanded}
-                  aria-label={`Mais detalhes da ${court.name}`}
-                  onClick={() =>
-                    setExpandedCourt(isExpanded ? null : court.id)
-                  }
+                  aria-label={`Imagem anterior da ${court.name}`}
+                  onClick={() => moveGallery(court, -1)}
                 >
-                  <span>{isExpanded ? 'Menos detalhes' : 'Mais detalhes'}</span>
+                  ‹
                 </button>
-
-                {isExpanded && (
-                  <p className="court-description">{court.description}</p>
-                )}
-
-                <div className="court-gallery">
-                  <img src={currentImage.src} alt={currentImage.alt} />
-                  <button
-                    className="gallery-arrow gallery-arrow-previous"
-                    type="button"
-                    aria-label={`Imagem anterior da ${court.name}`}
-                    onClick={() => moveGallery(court, -1)}
-                  >
-                    ‹
-                  </button>
-                  <button
-                    className="gallery-arrow gallery-arrow-next"
-                    type="button"
-                    aria-label={`Próxima imagem da ${court.name}`}
-                    onClick={() => moveGallery(court, 1)}
-                  >
-                    ›
-                  </button>
-                </div>
-
-                <span className="availability-mark" aria-label="Disponível">
-                  ✓
-                </span>
-
                 <button
-                  className="rent-button"
+                  className="gallery-arrow gallery-arrow-next"
                   type="button"
-                  onClick={() =>
-                    setNotice(`Entre na sua conta para alugar ${court.name}.`)
-                  }
+                  aria-label={`Próxima imagem da ${court.name}`}
+                  onClick={() => moveGallery(court, 1)}
                 >
-                  <span>Alugar</span>
+                  ›
                 </button>
-              </article>
-            );
-          })}
-        </section>
+              </div>
 
-        <Pagination />
+              <span className="availability-mark" aria-label="Disponível">
+                ✓
+              </span>
 
-        {notice && (
-          <p className="notice" role="status">
-            {notice}
-          </p>
-        )}
-      </main>
+              <button
+                className="rent-button"
+                type="button"
+                onClick={() => handleRent(court)}
+              >
+                <span>Alugar</span>
+              </button>
+            </article>
+          );
+        })}
+      </section>
+
+      <Pagination />
+
+      {notice && (
+        <p className="notice" role="status">
+          {notice}
+        </p>
+      )}
+    </main>
   );
 }
 
-function App() {
+function AppContent() {
+  const { isAuthenticated, user, logout } = useAuth();
+
   return (
     <div className="app-shell">
       <header className="site-header">
@@ -187,9 +198,23 @@ function App() {
             </Link>
           </nav>
         </div>
-        <Link className="login-button" to="/pages/login">
-          Entrar
-        </Link>
+
+        {isAuthenticated ? (
+          <div className="header-user-actions">
+            <span>{user?.email}</span>
+            <button
+              className="login-button"
+              type="button"
+              onClick={logout}
+            >
+              Sair
+            </button>
+          </div>
+        ) : (
+          <Link className="login-button" to="/pages/login">
+            Entrar
+          </Link>
+        )}
       </header>
 
       <Routes>
@@ -202,6 +227,14 @@ function App() {
         <p>© 2026 - Reserva de Quadras Esportivas. Todos os direitos reservados.</p>
       </footer>
     </div>
+  );
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   );
 }
 
