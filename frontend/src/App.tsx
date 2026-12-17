@@ -2,20 +2,7 @@ import { useState } from 'react';
 import './App.css';
 import { Link, Navigate, Route, Routes } from 'react-router';
 import LoginPage from './pages/login';
-
-type CourtImage = {
-  src: string;
-  alt: string;
-};
-
-type Court = {
-  id: string;
-  name: string;
-  sport: string;
-  hourlyPrice: number;
-  description: string;
-  images: CourtImage[];
-};
+import { Court } from './types';
 
 const courts: Court[] = [
   {
