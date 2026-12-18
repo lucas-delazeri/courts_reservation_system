@@ -7,6 +7,7 @@ import { PrismaModule } from '../../prisma/prisma.module';
 import { PrismaUserRepository } from './repositories/prisma-user.repository';
 import { USER_REPOSITORY } from './repositories/user.repository';
 import { JWT_SIGNER } from './jwt-signer';
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
 
 @Module({
   imports: [
@@ -20,7 +21,7 @@ import { JWT_SIGNER } from './jwt-signer';
 
         return {
           secret,
-          signOptions: { expiresIn: '15m' },
+          signOptions: { expiresIn: '4h' },
         };
       },
     }),
@@ -29,6 +30,7 @@ import { JWT_SIGNER } from './jwt-signer';
   providers: [
     LoginService,
     PasswordHasher,
+    JwtAuthGuard,
     PrismaUserRepository,
     {
       provide: JWT_SIGNER,
@@ -39,5 +41,6 @@ import { JWT_SIGNER } from './jwt-signer';
       useExisting: PrismaUserRepository,
     },
   ],
+  exports: [JwtAuthGuard, JWT_SIGNER],
 })
 export class LoginModule {}
