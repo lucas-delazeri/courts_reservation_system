@@ -80,3 +80,15 @@
   font-size: 11px;
   text-align: center;
 }
+
+.accountLink {
+  margin-top: 16px;
+  color: #718096;
+  font-size: 12px;
+  text-align: center;
+}
+
+.accountLink a {
+  color: #306ce0;
+  font-weight: 700;
+}

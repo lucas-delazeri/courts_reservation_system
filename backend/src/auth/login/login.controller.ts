@@ -7,11 +7,16 @@ import {
   Param,
   Patch,
   Post,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
 import { LoginService } from './login.service';
 import { CreateLoginDto } from './dto/create-login.dto';
 import { SignInDto } from './dto/sign-in.dto';
+import { UpdateLocationDto } from './dto/update-location.dto';
 import { UpdateLoginDto } from './dto/update-login.dto';
+import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import type { AuthenticatedRequest } from './guards/jwt-auth.guard';
 
 @Controller('login')
 export class LoginController {
@@ -27,6 +32,19 @@ export class LoginController {
   @HttpCode(200)
   async signIn(@Body() signInDto: SignInDto) {
     return this.loginService.signIn(signInDto);
+  }
+
+  @Patch('location')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(200)
+  async updateLocation(
+    @Req() request: AuthenticatedRequest,
+    @Body() updateLocationDto: UpdateLocationDto,
+  ) {
+    return this.loginService.updateLocation(
+      request.user!.sub,
+      updateLocationDto,
+    );
   }
 
   @Get()

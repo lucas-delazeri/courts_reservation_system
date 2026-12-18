@@ -1,0 +1,122 @@
+.locationPage {
+  justify-content: center;
+  min-height: calc(80vh - 44px);
+}
+
+.locationCard {
+  display: flex;
+  width: min(100%, 760px);
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid #dce8f6;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(38 70 115 / 18%);
+}
+
+.locationCard h1 {
+  color: #1f2d40;
+  font-size: 22px;
+  text-align: center;
+}
+
+.signupForm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.signupForm label {
+  margin-top: 5px;
+  color: #273446;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.signupForm input {
+  width: 100%;
+  height: 38px;
+  border: 1px solid #cbd8e8;
+  border-radius: 4px;
+  padding: 0 11px;
+  color: #273446;
+  font: inherit;
+  font-size: 12px;
+}
+
+.signupForm input:focus {
+  border-color: #3b7ff0;
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(59 127 240 / 12%);
+}
+
+.description,
+.coordinateReadout {
+  color: #718096;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.locationActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.locationActions button,
+.saveButton {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 4px;
+  background: #3b7ff0;
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.locationActions button:hover,
+.saveButton:hover {
+  background: #2868d6;
+}
+
+.locationActions button:disabled,
+.saveButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.saveButton {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  justify-content: center;
+  min-width: 180px;
+  text-decoration: none;
+}
+
+.status {
+  color: #39754c;
+  font-size: 12px;
+  text-align: center;
+}
+
+.error {
+  color: #ad3434;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .locationCard {
+    padding: 18px 14px;
+  }
+
+  .locationCard h1 {
+    font-size: 19px;
+  }
+}

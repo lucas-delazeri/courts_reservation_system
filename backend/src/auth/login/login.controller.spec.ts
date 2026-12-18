@@ -24,6 +24,7 @@ describe('LoginController', () => {
             findByEmail: jest.fn(),
             findActiveUsers: jest.fn(),
             create: jest.fn(),
+            updateLocation: jest.fn(),
           },
         },
       ],

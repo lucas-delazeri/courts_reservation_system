@@ -1,0 +1,119 @@
+.location-map-frame {
+  overflow: hidden;
+  width: 100%;
+  border: 1px solid #cbd8e8;
+  border-radius: 6px;
+}
+
+.cep-search {
+  display: grid;
+  gap: 7px;
+  padding: 12px;
+  background: #f7faff;
+}
+
+.cep-search label {
+  color: #273446;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cep-search-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.cep-search-controls input {
+  min-width: 0;
+  height: 38px;
+  flex: 1;
+  border: 1px solid #cbd8e8;
+  border-radius: 4px;
+  padding: 0 10px;
+  color: #273446;
+  font: inherit;
+  font-size: 12px;
+}
+
+.cep-search-controls input:focus {
+  border-color: #3b7ff0;
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(59 127 240 / 12%);
+}
+
+.cep-search-controls button {
+  min-width: 105px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: #3b7ff0;
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cep-search-controls button:hover {
+  background: #2868d6;
+}
+
+.cep-search-controls button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.cep-search-note,
+.cep-search-error,
+.cep-search-message {
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.cep-search-note {
+  color: #718096;
+}
+
+.cep-search-note a {
+  color: #306ce0;
+}
+
+.cep-search-error {
+  color: #ad3434;
+}
+
+.cep-search-message {
+  color: #39754c;
+}
+
+.location-map-status,
+.location-map-error {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.location-map-status {
+  color: #718096;
+}
+
+.location-map-error {
+  color: #ad3434;
+}
+
+.location-map {
+  z-index: 0;
+  width: 100%;
+  height: 340px;
+}
+
+@media (max-width: 600px) {
+  .cep-search-controls button {
+    min-width: 92px;
+    padding: 0 8px;
+  }
+
+  .location-map {
+    height: 280px;
+  }
+}
